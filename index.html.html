@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💜</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #fbc2eb, #ff9a9e, #c77dff);
+  font-family: "Comic Sans MS", cursive, sans-serif;
+  overflow: hidden;
+}
+
+/* DRAMATIC OPENING */
+#curtain {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #7b2cbf, #ff4d6d);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+  animation: dramaticOpen 5s ease forwards;
+}
+
+#curtain h1 {
+  color: white;
+  font-size: clamp(28px, 6vw, 48px);
+  text-align: center;
+  animation: glow 2s infinite;
+  padding: 20px;
+}
+
+@keyframes dramaticOpen {
+  0% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes glow {
+  0%,100% { text-shadow: 0 0 20px pink; }
+  50% { text-shadow: 0 0 40px #c77dff; }
+}
+
+/* CARD */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 30px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 30px 90px rgba(0,0,0,.4);
+  z-index: 5;
+}
+
+h2 {
+  color: #7b2cbf;
+}
+
+p {
+  font-size: 18px;
+}
+
+/* BUTTONS */
+.buttons {
+  position: relative;
+  height: 140px;
+  margin-top: 30px;
+}
+
+button {
+  padding: 16px 34px;
+  font-size: 18px;
+  border: none;
+  border-radius: 26px;
+  cursor: pointer;
+  position: absolute;
+  transition: 0.25s ease;
+}
+
+/* YES BUTTON */
+#yes {
+  background: linear-gradient(135deg,#ff4d6d,#c77dff,#ff85a1);
+  color: white;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 35px rgba(199,125,255,.9);
+  animation: pulse 1.6s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.08); }
+}
+
+/* NO BUTTON */
+#no {
+  background: #eee;
+  left: 10%;
+}
+
+/* FLOATING ITEMS */
+.float {
+  position: absolute;
+  animation: floatMove 14s linear forwards;
+  opacity: 0.95;
+  z-index: 1;
+}
+
+@keyframes floatMove {
+  to { transform: translate(var(--x), var(--y)) rotate(360deg); }
+}
+
+/* CONFETTI */
+.confetti {
+  position: fixed;
+  top: -10px;
+  width: 10px;
+  height: 14px;
+  animation: confettiFall 4s linear forwards;
+}
+
+@keyframes confettiFall {
+  to { transform: translateY(120vh) rotate(720deg); }
+}
+
+/* CANVAS */
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<div id="curtain">
+  <h1>Just a second… 💜<br>My heart needs your attention ✨</h1>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <div class="card" id="card">
+    <h2>Hey you… 💕</h2>
+    <p id="text">
+      Every day with you in my thoughts feels a little softer,
+      a little warmer, and a lot more beautiful 💫
+    </p>
+
+    <h2>Will you be my Valentine? 💘</h2>
+
+    <div class="buttons">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 😢</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const names=["Pudding","Bubbles","Sweetcheeks","Bebe"];
+let lastName="";
+let scale=1;
+let n=0;
+
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const text=document.getElementById("text");
+
+function getNewName(){
+  let name;
+  do {
+    name = names[Math.floor(Math.random()*names.length)];
+  } while(name === lastName);
+  lastName = name;
+  return name;
+}
+
+/* NO BUTTON CHAOS */
+no.onclick=()=>{
+  scale+=0.2;
+  yes.style.transform=`translateX(-50%) scale(${scale})`;
+
+  text.innerHTML=`Are you really sure, <strong>${getNewName()}</strong>? 💕`;
+
+  no.style.left=Math.random()*260+"px";
+  no.style.top=Math.random()*100+"px";
+
+  yes.style.left=50 + (Math.random()*10-5) + "%";
+};
+
+/* YES */
+yes.onclick=()=>{
+  fireworksStart();
+  document.getElementById("card").innerHTML=`
+    <h2>💜 You chose love 💜</h2>
+    <p>
+      I want you to know this isn’t just a moment or a question —
+      it’s how I feel every single day.<br><br>
+
+      I care about you deeply, I admire you endlessly,
+      and I choose you in all the little ways that matter.<br><br>
+
+      I may not be there to break your back,
+      but you can always lean on mine, darling 😏💜
+    </p>
+
+    <h1 style="font-size:48px; color:#ff4d6d; margin-top:25px; text-shadow:0 0 30px pink;">
+      I LOVE YOU ❤️
+    </h1>
+  `;
+};
+
+/* FLOATING FLOWERS, HEARTS & BUTTERFLIES */
+const emojis=["🌸","🌹","🌼","🤍","💜","❤️","✨","🦋","🦋","💐"];
+setInterval(()=>{
+  const el=document.createElement("div");
+  el.className="float";
+  el.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.fontSize=(24+Math.random()*30)+"px";
+
+  const side=Math.floor(Math.random()*4);
+  if(side===0){ el.style.left=Math.random()*100+"vw"; el.style.top="110vh"; el.style.setProperty("--x","0"); el.style.setProperty("--y","-140vh");}
+  if(side===1){ el.style.left=Math.random()*100+"vw"; el.style.top="-10vh"; el.style.setProperty("--x","0"); el.style.setProperty("--y","140vh");}
+  if(side===2){ el.style.left="-10vw"; el.style.top=Math.random()*100+"vh"; el.style.setProperty("--x","140vw"); el.style.setProperty("--y","0");}
+  if(side===3){ el.style.left="110vw"; el.style.top=Math.random()*100+"vh"; el.style.setProperty("--x","-140vw"); el.style.setProperty("--y","0");}
+
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),14000);
+},90);
+
+/* EXTRA CONFETTI */
+setInterval(()=>{
+  for(let i=0;i<2;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=["#ff4d6d","#c77dff","#ffd6e0","#fff"][Math.floor(Math.random()*4)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+},120);
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let sparks=[];
+
+window.onresize=()=>{
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+};
+
+function fireworksStart(){
+  setInterval(()=>{
+    for(let i=0;i<80;i++){
+      sparks.push({
+        x:canvas.width/2,
+        y:canvas.height/2,
+        vx:(Math.random()-0.5)*14,
+        vy:(Math.random()-0.5)*14,
+        life:90,
+        c:`hsl(${Math.random()*360},100%,65%)`
+      });
+    }
+  },350);
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  sparks.forEach((s,i)=>{
+    ctx.fillStyle=s.c;
+    ctx.fillRect(s.x,s.y,3,3);
+    s.x+=s.vx;
+    s.y+=s.vy;
+    s.life--;
+    if(s.life<=0) sparks.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
+
